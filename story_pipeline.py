@@ -1,5 +1,5 @@
 """
-Bedtime Story Pipeline — Hippocratic AI Assignment
+Bedtime Story Pipeline
 Architecture:
   User Request → Classifier → Storyteller → Judge → (loop) → Final Story
 """
