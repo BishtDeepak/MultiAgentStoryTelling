@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 Bedtime Story Machine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --deep: #1b2d45;
+    --mid: #2a4060;
+    --accent: #f4c77a;
+    --accent2: #e87c6a;
+    --pale: #e8d8c4;
+    --text: #f0e8d8;
+    --muted: #8fa8c4;
+    --star: #ffe68a;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield */
+  .stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 20% 30%, #1a2d4a 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 70%, #0f1e30 0%, transparent 50%);
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--star);
+    animation: twinkle var(--d) ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* Moon */
+  .moon {
+    position: fixed; top: 40px; right: 80px; z-index: 0;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffde7, #f4c77a 60%, #d4a44a);
+    box-shadow: 0 0 40px 10px rgba(244, 199, 122, 0.25), 0 0 80px 20px rgba(244, 199, 122, 0.1);
+    animation: moonGlow 4s ease-in-out infinite;
+  }
+  @keyframes moonGlow {
+    0%, 100% { box-shadow: 0 0 40px 10px rgba(244,199,122,.25), 0 0 80px 20px rgba(244,199,122,.1); }
+    50% { box-shadow: 0 0 60px 20px rgba(244,199,122,.35), 0 0 120px 40px rgba(244,199,122,.15); }
+  }
+
+  /* Layout */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 780px; margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  header {
+    text-align: center; margin-bottom: 52px;
+  }
+  header .moon-emoji { font-size: 2.4rem; display: block; margin-bottom: 12px; }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  header p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+
+  /* Input area */
+  .input-card {
+    background: var(--deep);
+    border: 1px solid rgba(244,199,122,0.18);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 32px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  .input-card label {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .input-row {
+    display: flex; gap: 12px; align-items: stretch;
+  }
+  textarea {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    resize: none;
+    min-height: 80px;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #e5a84a);
+    color: var(--navy);
+    border: none; border-radius: 10px;
+    padding: 0 24px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(244,199,122,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .examples {
+    margin-top: 16px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .example-chip {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .example-chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(244,199,122,0.07); }
+
+  /* Progress */
+  .progress-area {
+    display: none;
+    background: var(--deep);
+    border: 1px solid rgba(244,199,122,0.12);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 32px;
+  }
+  .progress-area.visible { display: block; }
+  .progress-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .steps { display: flex; flex-direction: column; gap: 10px; }
+  .step {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.9rem; color: var(--muted);
+    transition: color 0.3s;
+  }
+  .step.active { color: var(--text); }
+  .step.done { color: #6ec97a; }
+  .step-icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .step.active .step-icon {
+    background: rgba(244,199,122,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  .step.done .step-icon { background: rgba(110,201,122,0.15); border-color: #6ec97a; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* Scores */
+  .scores-bar {
+    display: none;
+    background: var(--deep);
+    border: 1px solid rgba(244,199,122,0.12);
+    border-radius: var(--radius);
+    padding: 24px 32px;
+    margin-bottom: 32px;
+  }
+  .scores-bar.visible { display: block; }
+  .scores-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .scores-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--accent); }
+  .overall-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 700;
+    color: var(--accent);
+  }
+  .overall-score span { font-size: 0.9rem; color: var(--muted); font-family: 'Lato', sans-serif; font-weight: 300; }
+  .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .score-item { }
+  .score-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .score-bar-bg {
+    height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.8s ease;
+  }
+  .score-val { font-size: 0.78rem; color: var(--text); margin-top: 3px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.78rem; padding: 3px 10px; border-radius: 12px;
+    font-weight: 700;
+  }
+  .badge-pass { background: rgba(110,201,122,0.15); color: #6ec97a; border: 1px solid rgba(110,201,122,0.3); }
+  .badge-rev  { background: rgba(244,199,122,0.15); color: var(--accent); border: 1px solid rgba(244,199,122,0.3); }
+
+  /* Story card */
+  .story-card {
+    display: none;
+    background: var(--deep);
+    border: 1px solid rgba(244,199,122,0.2);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.5);
+    margin-bottom: 24px;
+  }
+  .story-card.visible { display: block; animation: fadeUp 0.5s ease; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+  
+  .story-header {
+    background: linear-gradient(135deg, rgba(244,199,122,0.12), rgba(232,124,106,0.08));
+    border-bottom: 1px solid rgba(244,199,122,0.15);
+    padding: 20px 32px;
+    display: flex; align-items: center; gap: 12px; justify-content: space-between;
+  }
+  .story-header-left { display: flex; align-items: center; gap: 10px; }
+  .story-label { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--accent); }
+  .category-pill {
+    font-size: 0.75rem; padding: 3px 10px; border-radius: 12px;
+    background: rgba(244,199,122,0.1); color: var(--accent);
+    border: 1px solid rgba(244,199,122,0.25);
+    text-transform: capitalize;
+  }
+  .story-body {
+    padding: 36px 40px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    line-height: 1.85;
+    color: var(--pale);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .story-body em { color: var(--accent); font-style: italic; }
+
+  /* Feedback */
+  .feedback-area {
+    display: none;
+    background: var(--deep);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+  }
+  .feedback-area.visible { display: block; animation: fadeUp 0.4s ease; }
+  .feedback-area label {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .feedback-row { display: flex; gap: 10px; }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--muted);
+    border-radius: 8px; padding: 8px 18px;
+    font-family: 'Lato', sans-serif; font-size: 0.88rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  
+  /* Loading spinner */
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(244,199,122,0.3);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .strengths-note {
+    margin-top: 18px; padding: 14px 16px;
+    background: rgba(110,201,122,0.06);
+    border: 1px solid rgba(110,201,122,0.15);
+    border-radius: 8px;
+    font-size: 0.85rem; color: #9ed4a8; line-height: 1.5;
+  }
+
+  @media (max-width: 540px) {
+    .score-grid { grid-template-columns: repeat(2, 1fr); }
+    .story-body { padding: 24px; font-size: 1rem; }
+    .input-card, .progress-area, .scores-bar, .feedback-area { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="moon"></div>
+
+<div class="wrapper">
+  <header>
+    <span class="moon-emoji">🌙</span>
+    <h1>Bedtime Story Machine</h1>
+    <p>Tell me what you'd like to dream about tonight&hellip;</p>
+  </header>
+
+  <div class="input-card">
+    <label for="storyRequest">What should the story be about?</label>
+    <div class="input-row">
+      <textarea id="storyRequest" rows="3" placeholder="e.g. A brave little dragon who can't breathe fire and wants to make friends…"></textarea>
+      <button class="btn-primary" id="generateBtn" onclick="generateStory()">Tell<br>Story ✨</button>
+    </div>
+    <div class="examples">
+      <span class="example-chip" onclick="setExample(this)">A bunny afraid of the dark 🐰</span>
+      <span class="example-chip" onclick="setExample(this)">Two best friends find a magic door 🚪</span>
+      <span class="example-chip" onclick="setExample(this)">A sleepy cloud who delivers dreams ☁️</span>
+      <span class="example-chip" onclick="setExample(this)">A tiny robot learning to feel feelings 🤖</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-area" id="progressArea">
+    <div class="progress-title">✨ Crafting your story…</div>
+    <div class="steps">
+      <div class="step" id="step-classify">
+        <div class="step-icon">🔍</div>
+        <span>Understanding your request</span>
+      </div>
+      <div class="step" id="step-generate">
+        <div class="step-icon">✍️</div>
+        <span>Writing the story</span>
+      </div>
+      <div class="step" id="step-judge">
+        <div class="step-icon">⚖️</div>
+        <span>Quality review</span>
+      </div>
+      <div class="step" id="step-revise">
+        <div class="step-icon">🪄</div>
+        <span>Polishing & refining</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scores -->
+  <div class="scores-bar" id="scoresBar">
+    <div class="scores-header">
+      <div class="scores-title">Story Quality</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span id="revisionBadge" class="badge"></span>
+        <div class="overall-score" id="overallScore">—<span>/10</span></div>
+      </div>
+    </div>
+    <div class="score-grid" id="scoreGrid"></div>
+    <div class="strengths-note" id="strengthsNote"></div>
+  </div>
+
+  <!-- Story -->
+  <div class="story-card" id="storyCard">
+    <div class="story-header">
+      <div class="story-header-left">
+        <span class="story-label">📖 Your Story</span>
+        <span class="category-pill" id="categoryPill"></span>
+      </div>
+    </div>
+    <div class="story-body" id="storyBody"></div>
+  </div>
+
+  <!-- Feedback -->
+  <div class="feedback-area" id="feedbackArea">
+    <label>Want to change something? 💬</label>
+    <div class="feedback-row">
+      <textarea id="feedbackInput" rows="2" placeholder="Make it funnier… add a talking cat… give it a happier ending…" style="flex:1;min-height:60px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'Lato',sans-serif;font-size:0.9rem;resize:none;"></textarea>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn-primary" style="padding:0 18px;flex:1" onclick="applyFeedback()">Update ✨</button>
+        <button class="btn-secondary" onclick="resetAll()">New Story</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Starfield ──
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    const sz = Math.random() * 2.5 + 0.5;
+    s.className = 'star';
+    s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+    starsEl.appendChild(s);
+  }
+
+  let currentStory = '';
+  let currentClassification = {};
+
+  function setExample(el) {
+    document.getElementById('storyRequest').value = el.textContent.replace(/[^\w\s,'.!?-]/g,'').trim();
+  }
+
+  function setStep(stepId, state) {
+    // state: 'idle' | 'active' | 'done'
+    const el = document.getElementById('step-' + stepId);
+    if (!el) return;
+    el.className = 'step ' + (state !== 'idle' ? state : '');
+    if (state === 'done') el.querySelector('.step-icon').textContent = '✓';
+  }
+
+  function resetSteps() {
+    ['classify','generate','judge','revise'].forEach(s => setStep(s, 'idle'));
+    document.getElementById('step-classify').querySelector('.step-icon').textContent = '🔍';
+    document.getElementById('step-generate').querySelector('.step-icon').textContent = '✍️';
+    document.getElementById('step-judge').querySelector('.step-icon').textContent = '⚖️';
+    document.getElementById('step-revise').querySelector('.step-icon').textContent = '🪄';
+  }
+
+  async function generateStory() {
+    const req = document.getElementById('storyRequest').value.trim();
+    if (!req) return;
+
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+
+    document.getElementById('progressArea').classList.add('visible');
+    document.getElementById('scoresBar').classList.remove('visible');
+    document.getElementById('storyCard').classList.remove('visible');
+    document.getElementById('feedbackArea').classList.remove('visible');
+    resetSteps();
+
+    try {
+      const response = await fetch('/api/story', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ request: req })
+      });
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let lastStep = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const text = decoder.decode(value);
+        const lines = text.split('\n').filter(l => l.startsWith('data: '));
+        for (const line of lines) {
+          const data = JSON.parse(line.slice(6));
+          handleSSE(data, lastStep);
+          if (data.type === 'step') lastStep = data.step;
+        }
+      }
+    } catch (e) {
+      alert('Something went wrong. Make sure the server is running!');
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = 'Tell<br>Story ✨';
+  }
+
+  function handleSSE(data, lastStep) {
+    if (data.type === 'step') {
+      if (lastStep) setStep(lastStep, 'done');
+      setStep(data.step, 'active');
+    }
+    if (data.type === 'classification') {
+      currentClassification = data.data;
+    }
+    if (data.type === 'evaluation') {
+      // update score preview during loop
+    }
+    if (data.type === 'final') {
+      currentStory = data.story;
+      currentClassification = data.classification;
+      
+      // Mark all steps done
+      ['classify','generate','judge','revise'].forEach(s => setStep(s, 'done'));
+      
+      // Show scores
+      showScores(data.evaluation, data.revisions);
+      
+      // Show story
+      document.getElementById('storyBody').textContent = data.story;
+      document.getElementById('categoryPill').textContent = (data.classification.category || '').replace('_',' ');
+      document.getElementById('storyCard').classList.add('visible');
+      document.getElementById('feedbackArea').classList.add('visible');
+      document.getElementById('progressArea').classList.remove('visible');
+    }
+  }
+
+  function showScores(ev, revisions) {
+    document.getElementById('overallScore').innerHTML = `${(ev.overall_score||0).toFixed(1)}<span>/10</span>`;
+    
+    const badge = document.getElementById('revisionBadge');
+    if (revisions === 0) {
+      badge.className = 'badge badge-pass'; badge.textContent = '✓ First draft';
+    } else {
+      badge.className = 'badge badge-rev'; badge.textContent = `${revisions} revision${revisions>1?'s':''}`;
+    }
+
+    const grid = document.getElementById('scoreGrid');
+    const keys = ['age_appropriateness','engagement','structure','emotional_warmth','sleep_suitability','language_quality'];
+    const labels = ['Age Fit','Engagement','Structure','Warmth','Bedtime','Language'];
+    grid.innerHTML = keys.map((k,i) => {
+      const v = ev[k] || 0;
+      return `<div class="score-item">
+        <div class="score-label">${labels[i]}</div>
+        <div class="score-bar-bg"><div class="score-bar-fill" style="width:${v*10}%"></div></div>
+        <div class="score-val">${v}/10</div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('strengthsNote').textContent = '💚 ' + (ev.strengths || '');
+    document.getElementById('scoresBar').classList.add('visible');
+  }
+
+  async function applyFeedback() {
+    const feedback = document.getElementById('feedbackInput').value.trim();
+    if (!feedback || !currentStory) return;
+
+    const btn = event.target;
+    btn.disabled = true; btn.textContent = '✨';
+
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ story: currentStory, feedback, classification: currentClassification })
+      });
+      const data = await res.json();
+      currentStory = data.story;
+      document.getElementById('storyBody').textContent = data.story;
+      showScores(data.evaluation, 0);
+      document.getElementById('feedbackInput').value = '';
+    } catch(e) { alert('Feedback update failed.'); }
+
+    btn.disabled = false; btn.textContent = 'Update ✨';
+  }
+
+  function resetAll() {
+    currentStory = ''; currentClassification = {};
+    document.getElementById('storyCard').classList.remove('visible');
+    document.getElementById('scoresBar').classList.remove('visible');
+    document.getElementById('feedbackArea').classList.remove('visible');
+    document.getElementById('progressArea').classList.remove('visible');
+    document.getElementById('storyRequest').value = '';
+    document.getElementById('storyRequest').focus();
+  }
+
+  // Enter to submit
+  document.getElementById('storyRequest').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); generateStory(); }
+  });
+</script>
+</body>
+</html>
